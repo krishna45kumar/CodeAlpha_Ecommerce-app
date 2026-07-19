@@ -1,0 +1,65 @@
+<div class="flex flex-col lg:flex-row gap-6">
+
+  <!-- Filters sidebar -->
+  <aside class="lg:w-64 shrink-0">
+    <form method="GET" action="/products" class="bg-white rounded-xl border border-gray-100 p-4 space-y-4">
+      <div>
+        <label class="block text-xs font-medium text-gray-600 mb-1">Search</label>
+        <input type="text" name="search" value="<%= query.search || '' %>" placeholder="Search products..."
+               class="w-full rounded-md border-gray-300 text-sm focus:ring-indigo-500 focus:border-indigo-500" />
+      </div>
+
+      <div>
+        <label class="block text-xs font-medium text-gray-600 mb-1">Category</label>
+        <select name="category" class="w-full rounded-md border-gray-300 text-sm focus:ring-indigo-500 focus:border-indigo-500">
+          <option value="">All Categories</option>
+          <% categories.forEach(function(cat) { %>
+            <option value="<%= cat %>" <%= query.category === cat ? 'selected' : '' %>><%= cat %></option>
+          <% }) %>
+        </select>
+      </div>
+
+      <div class="flex gap-2">
+        <div class="w-1/2">
+          <label class="block text-xs font-medium text-gray-600 mb-1">Min $</label>
+          <input type="number" name="minPrice" min="0" value="<%= query.minPrice || '' %>"
+                 class="w-full rounded-md border-gray-300 text-sm focus:ring-indigo-500 focus:border-indigo-500" />
+        </div>
+        <div class="w-1/2">
+          <label class="block text-xs font-medium text-gray-600 mb-1">Max $</label>
+          <input type="number" name="maxPrice" min="0" value="<%= query.maxPrice || '' %>"
+                 class="w-full rounded-md border-gray-300 text-sm focus:ring-indigo-500 focus:border-indigo-500" />
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-medium text-gray-600 mb-1">Sort by</label>
+        <select name="sort" class="w-full rounded-md border-gray-300 text-sm focus:ring-indigo-500 focus:border-indigo-500">
+          <option value="newest" <%= query.sort === 'newest' ? 'selected' : '' %>>Newest</option>
+          <option value="price_asc" <%= query.sort === 'price_asc' ? 'selected' : '' %>>Price: Low to High</option>
+          <option value="price_desc" <%= query.sort === 'price_desc' ? 'selected' : '' %>>Price: High to Low</option>
+        </select>
+      </div>
+
+      <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium py-2 rounded-md">
+        Apply Filters
+      </button>
+      <a href="/products" class="block text-center text-xs text-gray-500 hover:underline">Clear filters</a>
+    </form>
+  </aside>
+
+  <!-- Product grid -->
+  <div class="flex-1">
+    <h1 class="text-xl font-semibold text-gray-900 mb-4"><%= products.length %> product<%= products.length !== 1 ? 's' : '' %> found</h1>
+
+    <% if (products.length) { %>
+      <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
+        <% products.forEach(function(product) { %>
+          <%- include('_card', { product }) %>
+        <% }) %>
+      </div>
+    <% } else { %>
+      <p class="text-gray-500">No products match your filters. Try broadening your search.</p>
+    <% } %>
+  </div>
+</div>

@@ -1,0 +1,51 @@
+<nav class="text-sm text-gray-500 mb-4">
+  <a href="/" class="hover:underline">Home</a> /
+  <a href="/products" class="hover:underline">Shop</a> /
+  <span class="text-gray-700"><%= product.name %></span>
+</nav>
+
+<div class="grid grid-cols-1 md:grid-cols-2 gap-8 bg-white rounded-xl border border-gray-100 p-6">
+  <div>
+    <img src="<%= product.image %>" alt="<%= product.name %>" class="w-full h-80 sm:h-96 object-cover rounded-lg bg-gray-100" />
+  </div>
+
+  <div class="flex flex-col">
+    <p class="text-xs text-indigo-600 font-medium mb-1"><%= product.category %></p>
+    <h1 class="text-2xl font-bold text-gray-900 mb-2"><%= product.name %></h1>
+    <p class="text-2xl font-bold text-gray-900 mb-4">$<%= product.price.toFixed(2) %></p>
+    <p class="text-gray-600 mb-6"><%= product.description %></p>
+
+    <p class="text-sm mb-4">
+      <% if (product.stock > 0) { %>
+        <span class="text-green-600 font-medium"><%= product.stock %> in stock</span>
+      <% } else { %>
+        <span class="text-red-500 font-medium">Out of stock</span>
+      <% } %>
+    </p>
+
+    <% if (currentUser && product.stock > 0) { %>
+      <form action="/cart/add/<%= product._id %>" method="POST" class="flex items-center gap-3">
+        <input type="number" name="quantity" value="1" min="1" max="<%= product.stock %>"
+               class="w-20 rounded-md border-gray-300 text-sm focus:ring-indigo-500 focus:border-indigo-500" />
+        <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium px-6 py-2.5 rounded-md">
+          Add to Cart
+        </button>
+      </form>
+    <% } else if (!currentUser) { %>
+      <a href="/auth/login" class="inline-block bg-indigo-600 hover:bg-indigo-700 text-white font-medium px-6 py-2.5 rounded-md">
+        Log in to purchase
+      </a>
+    <% } %>
+  </div>
+</div>
+
+<% if (related && related.length) { %>
+  <section class="mt-10">
+    <h2 class="text-lg font-semibold text-gray-900 mb-4">You might also like</h2>
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+      <% related.forEach(function(p) { %>
+        <%- include('_card', { product: p }) %>
+      <% }) %>
+    </div>
+  </section>
+<% } %>
